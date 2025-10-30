@@ -1,5 +1,6 @@
 {
   "name": "audioapitest",
+  "main": "expo/AppEntry",
   "version": "1.0.0",
   "scripts": {
     "postinstall": "patch-package",
