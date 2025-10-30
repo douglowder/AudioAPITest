@@ -1,0 +1,87 @@
+diff --git a/node_modules/react-native-audio-api/RNAudioAPI.podspec b/node_modules/react-native-audio-api/RNAudioAPI.podspec
+index 34a3d9e..1fc43a0 100644
+--- a/node_modules/react-native-audio-api/RNAudioAPI.podspec
++++ b/node_modules/react-native-audio-api/RNAudioAPI.podspec
+@@ -19,7 +19,7 @@ Pod::Spec.new do |s|
+   s.license      = package_json["license"]
+   s.authors      = package_json["author"]
+ 
+-  s.platforms    = { :ios => min_ios_version_supported }
++  s.platforms    = { :ios => min_ios_version_supported, :tvos => min_ios_version_supported }
+   s.source       = { :git => "https://github.com/software-mansion/react-native-audio-api.git", :tag => "#{s.version}" }
+ 
+   s.subspec "audioapi" do |ss|
+diff --git a/node_modules/react-native-audio-api/ios/audioapi/ios/system/AudioSessionManager.mm b/node_modules/react-native-audio-api/ios/audioapi/ios/system/AudioSessionManager.mm
+index 1083346..8d33ff7 100644
+--- a/node_modules/react-native-audio-api/ios/audioapi/ios/system/AudioSessionManager.mm
++++ b/node_modules/react-native-audio-api/ios/audioapi/ios/system/AudioSessionManager.mm
+@@ -91,17 +91,21 @@
+       sessionOptions |= AVAudioSessionCategoryOptionAllowBluetooth;
+     }
+ 
++#if !TARGET_OS_TV
+     if ([option isEqualToString:@"defaultToSpeaker"]) {
+       sessionOptions |= AVAudioSessionCategoryOptionDefaultToSpeaker;
+     }
++#endif
+ 
+     if ([option isEqualToString:@"allowBluetoothA2DP"]) {
+       sessionOptions |= AVAudioSessionCategoryOptionAllowBluetoothA2DP;
+     }
+ 
++#if !TARGET_OS_TV
+     if ([option isEqualToString:@"overrideMutedMicrophoneInterruption"]) {
+       sessionOptions |= AVAudioSessionCategoryOptionOverrideMutedMicrophoneInterruption;
+     }
++#endif
+ 
+     if ([option isEqualToString:@"interruptSpokenAudioAndMixWithOthers"]) {
+       sessionOptions |= AVAudioSessionCategoryOptionInterruptSpokenAudioAndMixWithOthers;
+@@ -213,6 +217,9 @@
+ 
+ - (void)requestRecordingPermissions:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+ {
++#if TARGET_OS_TV
++  resolve(@"Denied");
++#else
+   if (@available(iOS 17, *)) {
+     [AVAudioSession.sharedInstance requestRecordPermission:^(BOOL granted) {
+       if (granted) {
+@@ -230,10 +237,14 @@
+       }
+     }];
+   }
++#endif
+ }
+ 
+ - (void)checkRecordingPermissions:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+ {
++#if TARGET_OS_TV
++  resolve(@"Denied");
++#else
+   if (@available(iOS 17, *)) {
+     NSInteger res = [[AVAudioApplication sharedInstance] recordPermission];
+     switch (res) {
+@@ -267,10 +278,14 @@
+         break;
+     }
+   }
++#endif
+ }
+ 
+ - (NSString *)checkRecordingPermissions
+ {
++#if TARGET_OS_TV
++  return @"Denied";
++#else
+   if (@available(iOS 17, *)) {
+     NSInteger res = [[AVAudioApplication sharedInstance] recordPermission];
+     switch (res) {
+@@ -296,6 +311,7 @@
+         return @"Undetermined";
+     }
+   }
++#endif
+ }
+ 
+ - (void)getDevicesInfo:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
